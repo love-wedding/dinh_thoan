@@ -24,7 +24,7 @@
         href="https://hilo.id.vn/images/dinh_thoan.jpg"
         sizes="16x16" />
 
-
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <style type="text/css">
         * {
@@ -3995,10 +3995,10 @@
         }
 
         #w-fp6dwywg .rectangle-css {
-            border-color: rgba(174, 174, 174, 1);
+            /* border-color: rgba(174, 174, 174, 1);
             border-style: solid;
             background: rgba(255, 255, 255, 1);
-            background-clip: padding-box;
+            background-clip: padding-box; */
         }
 
         #w-ixf1f1pe {
@@ -8173,10 +8173,10 @@
         }
 
         #w-fp6dwywg .rectangle-css {
-            border-color: rgba(174, 174, 174, 1);
+            /* border-color: rgba(174, 174, 174, 1);
             border-style: solid;
             background: rgba(255, 255, 255, 1);
-            background-clip: padding-box;
+            background-clip: padding-box; */
         }
 
         #w-ixf1f1pe {
@@ -10623,6 +10623,128 @@
     </script>
 
 
+
+<script>
+(function () {
+    const open = XMLHttpRequest.prototype.open;
+    const send = XMLHttpRequest.prototype.send;
+
+    XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+        this._url = url;
+        return open.call(this, method, url, ...rest);
+    };
+
+    XMLHttpRequest.prototype.send = function (body) {
+        if (this._url && this._url.includes("create_form_data")) {
+            console.warn("🚫 BLOCK Webcake API:", this._url);
+            return; // ❌ KHÔNG GỬI
+        }
+        return send.call(this, body);
+    };
+})();
+</script>
+<script>
+/* ======================================================
+   1. CHẶN SUBMIT MẶC ĐỊNH CỦA WEBCAKE
+====================================================== */
+document.addEventListener("submit", function (e) {
+    if (e.target.id !== "9ppmw9gy") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return false;
+    }
+}, true);
+
+/* ======================================================
+   2. CLICK NÚT WEBCAKE → TRIGGER SUBMIT
+====================================================== */
+document.addEventListener("click", function (e) {
+    if (e.target.closest("#w-gwfybvg1")) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        const form = document.getElementById("9ppmw9gy");
+        if (!form) return;
+
+        const ev = new Event("submit", { bubbles: true, cancelable: true });
+        form.dispatchEvent(ev);
+    }
+}, true);
+
+/* ======================================================
+   3. SUBMIT → GOOGLE APPS SCRIPT
+====================================================== */
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("9ppmw9gy");
+    const scriptURL = "https://script.google.com/macros/s/AKfycbywyBE1rFZRJnmTY8YNGAqTd4H9y2FAj5bk0touw0mn5lCkEmlqSMmRHt2WXA-7tbkSpQ/exec";
+
+    if (!form) return;
+
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        // Disable button để tránh spam click
+        const btn = document.querySelector("#w-gwfybvg1");
+        if (btn) {
+            btn.style.pointerEvents = "none";
+            btn.style.opacity = "0.7";
+        }
+
+        // Lấy dữ liệu
+        const formData = new FormData();
+        formData.append("full_name", document.getElementById("wi-qjbp8h2i")?.value || "");
+        formData.append("relation",  document.getElementById("wi-lgs3c5vv")?.value || "");
+        formData.append("message",   document.getElementById("wi-95o7z0z6")?.value || "");
+        formData.append("attend",    document.querySelector("select[name='Bancothamdukhong']")?.value || "");
+
+        // Loading
+        Swal.fire({
+            title: "Đang gửi lời chúc...",
+            text: "Vui lòng chờ trong giây lát 💌",
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+        });
+
+        fetch(scriptURL, {
+            method: "POST",
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res && (res.result === "success" || res.status === "success")) {
+                Swal.fire({
+                    icon: "success",
+                    title: "🎉 Gửi thành công!",
+                    text: "Cảm ơn bạn đã gửi lời chúc 💖",
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+
+                // ⏳ ĐỢI SWAL XONG → LOAD LẠI TRANG
+                setTimeout(() => {
+                    location.reload();
+                }, 2200);
+            } else {
+                throw new Error("Exec error");
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            Swal.fire({
+                icon: "error",
+                title: "❌ Gửi thất bại",
+                text: "Vui lòng thử lại sau!"
+            });
+
+            // Nếu lỗi → cho reload luôn cũng được
+            setTimeout(() => {
+                location.reload();
+            }, 2500);
+        });
+    });
+});
+</script>
 
 
 
